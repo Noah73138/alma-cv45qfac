@@ -233,7 +233,10 @@ const viewCal = document.getElementById('view-cal');
 const viewLuke = document.getElementById('view-luke');
 const viewGal = document.getElementById('view-gal');
 
+/* Forhåndsvisning for Noah: åpner alle ferdige luker uavhengig av dato */
+const PREVIEW = new URLSearchParams(location.search).get('forhandsvis') === 'htgcdw5c3a';
 function reached(n) {
+  if (PREVIEW) return true;
   const now = new Date();
   return now >= new Date(YEAR, 11, n, 0, 0, 0);
 }
