@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Julekalender for Alma</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Layout: smal enkeltkolonne, 4x6 luker, lukevisning som kort med bilde over tekst */
+  --bg: #fff8f7;
+  --bg-2: #f8e4e3;
+  --ink: #3b1419;
+  --ink-soft: #85535a;
+  --dusk: #b3202a;
+  --glow: #b3202a;
+  --card: #ffffff;
+  --line: #ebcdcf;
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #2a0e12;
+    --bg-2: #3a151a;
+    --ink: #fdeeee;
+    --ink-soft: #dba9ae;
+    --dusk: #c92f3b;
+    --glow: #ff8a92;
+    --card: #3d1a1f;
+    --line: #5c2a31;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #2a0e12;
+  --bg-2: #3a151a;
+  --ink: #fdeeee;
+  --ink-soft: #dba9ae;
+  --dusk: #c92f3b;
+  --glow: #ff8a92;
+  --card: #3d1a1f;
+  --line: #5c2a31;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 100%) fixed;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+#snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+main { position: relative; z-index: 1; max-width: 560px; margin: 0 auto; padding: 40px 16px 64px; }
+h1, h2 { font-family: var(--font-display); font-weight: 400; text-wrap: balance; margin: 0; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--glow); outline-offset: 3px; border-radius: 6px; }
+
+/* Kalender */
+.head { text-align: center; margin-bottom: 32px; }
+.head h1 { font-size: clamp(2rem, 8vw, 2.8rem); line-height: 1.1; }
+.head p { margin: 10px 0 0; color: var(--ink-soft); }
+.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding: 0; margin: 0; list-style: none; }
+.door {
+  position: relative; aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  border-radius: 12px; font-family: var(--font-display); text-decoration: none;
+  border: 1.5px solid var(--line); color: var(--ink-soft); background: var(--card);
+  user-select: none; padding: 4px 0 6px;
+}
+.door svg { width: 58%; height: auto; display: block; overflow: visible; }
+.door .num { font-size: 1.05rem; line-height: 1; font-weight: 600; }
+.door .heart { fill: #f3cdd0; }
+.door .rib { fill: #fff; stroke: #f3cdd0; stroke-width: .35; }
+.door.open {
+  background: var(--dusk); border-color: var(--dusk); color: #fff;
+  box-shadow: 0 8px 14px -9px rgba(179, 32, 42, .9);
+  transition: transform .15s ease;
+}
+.door.open .heart { fill: #fff; }
+.door.open .rib { fill: var(--dusk); stroke: #fff; stroke-width: .45; }
+.door.open:hover { transform: translateY(-2px); }
+.hint { text-align: center; margin: 28px 0 0; color: var(--ink-soft); font-size: .95rem; }
+.hint + .hint { margin-top: 10px; }
+.count { font-family: var(--font-display); font-style: italic; color: var(--glow); }
+.gal-link { color: var(--glow); font-weight: 600; text-underline-offset: 3px; }
+.date { margin: 0 0 14px; color: var(--ink-soft); font-size: .9rem; }
+.gal { display: grid; grid-template-columns: repeat(2, 1fr); gap: 34px 20px; padding: 24px 6px 0; margin: 0; list-style: none; }
+.gal a { text-decoration: none; color: inherit; display: block; }
+.gal .note { float: none; width: auto; margin: 0; transform: rotate(var(--r, 0deg)); transform-origin: 50% 0; }
+.gal .note figcaption { font-style: normal; font-weight: 600; color: var(--glow); }
+.gal-empty { text-align: center; color: var(--ink-soft); margin-top: 24px; }
+
+/* Luke */
+.nav { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 20px; font-size: .95rem; }
+.nav a { text-decoration: none; color: var(--ink-soft); padding: 4px 0; }
+.nav a:hover { color: var(--ink); }
+.luke { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 16px; margin-top: 36px; }
+.luke .body { padding: 24px 20px 28px; }
+.luke .body::after { content: ""; display: block; clear: both; }
+.note {
+  position: relative; float: right; width: 138px; margin: -44px -8px 10px 14px; padding: 8px 8px 10px;
+  background: #fff; color: #3b1419; border-radius: 3px;
+  box-shadow: 0 10px 18px -8px rgba(80, 10, 15, .5), 0 1px 3px rgba(80, 10, 15, .25);
+  transform: rotate(5deg); transform-origin: 90% 0;
+}
+.note::before {
+  content: ""; position: absolute; top: -9px; left: 50%; width: 54px; height: 17px; margin-left: -27px;
+  background: rgba(179, 32, 42, .6); transform: rotate(-4deg);
+}
+.note img { display: block; width: 100%; height: auto; max-width: 100%; border-radius: 1px; }
+.note figcaption { margin-top: 7px; font-size: .68rem; line-height: 1.35; font-style: italic; color: #7a464d; }
+@media (min-width: 480px) { .note { width: 168px; } }
+.luke .no { font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; color: var(--glow); font-weight: 600; margin: 0 0 6px; }
+.luke h2 { font-size: 1.9rem; line-height: 1.15; margin-bottom: 18px; }
+.luke p.t { margin: 0 0 1em; max-width: 65ch; }
+.luke p.t:last-child { margin-bottom: 0; }
+.pager { display: flex; justify-content: space-between; margin-top: 20px; font-size: .95rem; }
+.pager a { text-decoration: none; color: var(--ink-soft); }
+.pager a:hover { color: var(--ink); }
+
+@media (prefers-reduced-motion: reduce) { .door.open { transition: none; } }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="hc"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></clipPath></defs></svg>
+<canvas id="snow" aria-hidden="true"></canvas>
+<main>
+  <section id="view-cal">
+    <div class="head">
+      <h1>Julekalender til Alma</h1>
+      <p>24 luker. Én ny hver dag.</p>
+      <p id="count" class="count"></p>
+    </div>
+    <ol class="grid" id="grid"></ol>
+    <p class="hint">Lukene åpner seg ved datoen sin.</p>
+    <p class="hint"><a class="gal-link" href="#galleri">Se galleriet</a></p>
+  </section>
+
+  <section id="view-luke" hidden></section>
+  <section id="view-gal" hidden></section>
+</main>
+
+<script>
+/* Hver luke har en egen lenke: <sideadresse>#luke-1, #luke-2 ... */
+const LUKER = [
+  {
+    n: 1,
+    title: "Vinteren begynner",
+    img: "images/luke1.jpg",
+    alt: "Noah ved et marmorbord ved vinduet på en kafé i Lisboa, med telefonen i hendene",
+    caption: "Bilde tatt 23. september, en stresset gutt som ikke hadde noen anelse om hva som lå i vente de kommende dagene.",
+    text: [
+      "1. desember er her, og med den starter vinteren. Jeg vil gjerne dele med deg hvorfor jeg gleder meg til den.",
+      "For ikke veldig lenge siden fant jeg ut at vinter er et symbol for hvile, og det minte meg på en veldig spesiell dag.",
+      "24. september var en dag full av nerver. Jeg var spent på hva som ventet, men også kjempenervøs — helt til jeg fikk øye på deg.",
+      "Fra vårt første sekund sammen, til sekundet jeg skriver dette — og til vår siste pust sammen, har du, og kommer alltid til å gi meg hvilepuls.",
+      "Takk Alma, for at du er her og får meg til å føle meg trygg hver dag.",
+      "Jeg elsker deg ❤️"
+    ]
+  }
+  /* NY LUKE HER */
+];
+
+const YEAR = 2026;
+const byN = new Map(LUKER.map(l => [l.n, l]));
+const grid = document.getElementById('grid');
+const viewCal = document.getElementById('view-cal');
+const viewLuke = document.getElementById('view-luke');
+const viewGal = document.getElementById('view-gal');
+
+function reached(n) {
+  const now = new Date();
+  return now >= new Date(YEAR, 11, n, 0, 0, 0);
+}
+function isOpen(n) { return byN.has(n) && reached(n); }
+
+const HEART = "M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z";
+/* Hjerte med gavebånd og sløyfe */
+const GIFT = '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+  '<path class="heart" d="' + HEART + '"/>' +
+  '<g clip-path="url(#hc)"><rect class="rib" x="10.6" y="2" width="2.8" height="21"/><rect class="rib" x="1" y="10" width="22" height="2.6"/></g>' +
+  '<g class="rib"><ellipse cx="9.2" cy="3.4" rx="2.7" ry="1.6" transform="rotate(-22 9.2 3.4)"/><ellipse cx="14.8" cy="3.4" rx="2.7" ry="1.6" transform="rotate(22 14.8 3.4)"/><circle cx="12" cy="4.2" r="1.2"/></g>' +
+  '</svg>';
+
+function buildGrid() {
+  grid.innerHTML = '';
+  for (let n = 1; n <= 24; n++) {
+    const li = document.createElement('li');
+    if (isOpen(n)) {
+      const a = document.createElement('a');
+      a.className = 'door open';
+      a.href = '#luke-' + n;
+      a.innerHTML = GIFT + '<span class="num">' + n + '</span>';
+      a.setAttribute('aria-label', 'Åpne luke ' + n);
+      li.appendChild(a);
+    } else {
+      const d = document.createElement('div');
+      d.className = 'door locked';
+      d.innerHTML = GIFT + '<span class="num">' + n + '</span>';
+      d.setAttribute('aria-label', 'Luke ' + n + ', låst');
+      li.appendChild(d);
+    }
+    grid.appendChild(li);
+  }
+}
+
+function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+function showLuke(n) {
+  const l = byN.get(n);
+  const ns = [...byN.keys()].filter(isOpen).sort((a, b) => a - b);
+  const prev = ns.filter(x => x < n).pop();
+  const next = ns.find(x => x > n);
+  viewLuke.innerHTML =
+    '<div class="nav"><a href="#">← Kalenderen</a></div>' +
+    '<article class="luke">' +
+      '<div class="body">' +
+      (l.img ? '<figure class="note" style="margin-bottom:10px"><img src="' + esc(l.img) + '" alt="' + esc(l.alt || '') + '">' +
+        (l.caption ? '<figcaption>' + esc(l.caption) + '</figcaption>' : '') + '</figure>' : '') +
+      '<p class="no">Luke ' + n + '</p><h2>' + esc(l.title) + '</h2><p class="date">' + n + '. desember ' + YEAR + '</p>' +
+        l.text.map(t => '<p class="t">' + esc(t) + '</p>').join('') + '</div>' +
+    '</article>' +
+    '<div class="pager"><span>' + (prev ? '<a href="#luke-' + prev + '">← Luke ' + prev + '</a>' : '') + '</span>' +
+    '<span>' + (next ? '<a href="#luke-' + next + '">Luke ' + next + ' →</a>' : '') + '</span></div>';
+  document.title = 'Luke ' + n + ' – Julekalender for Alma';
+}
+
+function showGallery() {
+  const ns = [...byN.keys()].filter(n => isOpen(n) && byN.get(n).img).sort((a, b) => a - b);
+  const tilts = [-4, 3, -2, 5, -5, 2];
+  viewGal.innerHTML =
+    '<div class="nav"><a href="#">← Kalenderen</a></div>' +
+    '<div class="head"><h1>Galleriet</h1><p>Bildene fra lukene, samlet på ett sted.</p></div>' +
+    (ns.length
+      ? '<ul class="gal">' + ns.map((n, i) => {
+          const l = byN.get(n);
+          return '<li><a href="#luke-' + n + '"><figure class="note" style="--r:' + tilts[i % tilts.length] + 'deg">' +
+            '<img src="' + esc(l.img) + '" alt="' + esc(l.alt || '') + '" loading="lazy">' +
+            '<figcaption>Luke ' + n + '</figcaption></figure></a></li>';
+        }).join('') + '</ul>'
+      : '<p class="gal-empty">Ingen bilder ennå.</p>');
+  document.title = 'Galleriet – Julekalender for Alma';
+}
+
+function showCount() {
+  const el = document.getElementById('count');
+  const days = Math.ceil((new Date(YEAR, 11, 24) - new Date()) / 86400000);
+  el.textContent = days > 1 ? days + ' dager til julaften' : days === 1 ? '1 dag til julaften' : 'God jul, Alma.';
+}
+
+function route() {
+  const m = /^#luke-(\d+)$/.exec(location.hash);
+  const n = m ? parseInt(m[1], 10) : 0;
+  viewCal.hidden = viewLuke.hidden = viewGal.hidden = true;
+  if (n && isOpen(n)) {
+    viewLuke.hidden = false;
+    showLuke(n);
+  } else if (location.hash === '#galleri') {
+    viewGal.hidden = false;
+    showGallery();
+  } else {
+    viewCal.hidden = false;
+    document.title = 'Julekalender for Alma';
+  }
+  window.scrollTo(0, 0);
+}
+showCount();
+buildGrid();
+window.addEventListener('hashchange', route);
+route();
+
+/* Rolig snø */
+(function () {
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const c = document.getElementById('snow'); const ctx = c.getContext('2d');
+  let w, h, flakes = [];
+  function size() { w = c.width = innerWidth; h = c.height = innerHeight; }
+  size(); addEventListener('resize', size);
+  for (let i = 0; i < 45; i++) flakes.push({ x: Math.random(), y: Math.random(), r: 1 + Math.random() * 2, s: .15 + Math.random() * .3, d: Math.random() * 6.28 });
+  function frame() {
+    ctx.clearRect(0, 0, w, h);
+    const dark = matchMedia('(prefers-color-scheme: dark)').matches || document.documentElement.dataset.theme === 'dark';
+    ctx.fillStyle = dark ? 'rgba(255,255,255,.35)' : 'rgba(179,32,42,.16)';
+    for (const f of flakes) {
+      f.y += f.s / h * 60; f.d += .01; f.x += Math.sin(f.d) * .0003;
+      if (f.y > 1.02) { f.y = -.02; f.x = Math.random(); }
+      ctx.beginPath(); ctx.arc(f.x * w, f.y * h, f.r, 0, 6.28); ctx.fill();
+    }
+    requestAnimationFrame(frame);
+  }
+  frame();
+})();
+</script>
+</body>
+</html>
