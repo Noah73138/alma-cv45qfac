@@ -125,6 +125,33 @@ a { color: inherit; }
 .note img { display: block; width: 100%; height: auto; max-width: 100%; border-radius: 1px; }
 .note figcaption { margin-top: 7px; font-size: .68rem; line-height: 1.35; font-style: italic; color: #7a464d; }
 @media (min-width: 480px) { .note { width: 168px; } }
+
+/* Presang */
+.giftbox {
+  float: right; clear: right; width: 100px; margin: -30px -4px 12px 14px; padding: 12px 6px 9px;
+  border: 0; border-radius: 12px; background: var(--dusk); color: #fff; cursor: pointer;
+  font: 600 .78rem/1.2 var(--font-body); display: flex; flex-direction: column; align-items: center; gap: 5px;
+  transform: rotate(-4deg); box-shadow: 0 10px 16px -8px rgba(179, 32, 42, .85);
+  animation: wiggle 3.4s ease-in-out infinite;
+}
+.giftbox svg { width: 58%; height: auto; display: block; overflow: visible; }
+.giftbox .heart { fill: #fff; }
+.giftbox .rib { fill: var(--dusk); stroke: #fff; stroke-width: .45; }
+.giftbox.seen { animation: none; }
+.note + .giftbox { margin-top: 6px; }
+.gal .giftbox { float: none; width: 100%; margin: 0; animation: none; transform: rotate(var(--r, 0deg)); padding: 16px 8px 12px; }
+@keyframes wiggle {
+  0%, 84%, 100% { transform: rotate(-4deg); }
+  88% { transform: rotate(3deg); }
+  92% { transform: rotate(-8deg); }
+  96% { transform: rotate(0deg); }
+}
+.ov { position: fixed; inset: 0; z-index: 20; background: rgba(59, 20, 25, .6); display: flex; align-items: center; justify-content: center; padding: 20px; }
+.ov-card { background: var(--card); border-radius: 18px; padding: 28px 24px 22px; max-width: 380px; width: 100%; text-align: center; box-shadow: 0 24px 50px -20px rgba(0, 0, 0, .6); }
+.ov-k { margin: 0; font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; color: var(--glow); font-weight: 600; }
+.ov-m { margin: 12px 0 24px; font-family: var(--font-display); font-size: 1.55rem; line-height: 1.3; text-wrap: balance; }
+.ov-x { border: 0; border-radius: 999px; background: var(--dusk); color: #fff; font: 600 .95rem var(--font-body); padding: 10px 26px; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .giftbox { animation: none; } }
 .luke .no { font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; color: var(--glow); font-weight: 600; margin: 0 0 6px; }
 .luke h2 { font-size: 1.9rem; line-height: 1.15; margin-bottom: 18px; }
 .luke p.t { margin: 0 0 1em; max-width: 65ch; }
@@ -156,6 +183,14 @@ a { color: inherit; }
   <section id="view-gal" hidden></section>
 </main>
 
+<div id="giftov" class="ov" hidden>
+  <div class="ov-card" role="dialog" aria-modal="true" aria-labelledby="gift-t">
+    <p class="ov-k" id="gift-t"></p>
+    <p class="ov-m"></p>
+    <button type="button" class="ov-x">Lukk</button>
+  </div>
+</div>
+
 <script>
 /* Hver luke har en egen lenke: <sideadresse>#luke-1, #luke-2 ... */
 const LUKER = [
@@ -173,6 +208,20 @@ const LUKER = [
       "Takk Alma, for at du er her og får meg til å føle meg trygg hver dag.",
       "Jeg elsker deg ❤️"
     ]
+  },
+  {
+    n: 2,
+    title: "JAJAMEN!",
+    text: [
+      "Da var det 2. desember!",
+      "Stadig vekk tar jeg meg selv i å bruke catchphrasene dine. Du har en stor innflytelse på meg og jeg har, overlag – tatt meg selv i å tenke på svensk (i din stemme).",
+      "Det forteller meg bare hvor smitsom du er, Alma ❤️",
+      "Og du har smittet meg med din utrolige kjærlighet."
+    ],
+    gift: {
+      title: "En liten presang",
+      text: "Luke 2: Kvelden 14. desember skjer det noe spesielt. Book the date ;)"
+    }
   }
   /* NY LUKE HER */
 ];
@@ -233,6 +282,7 @@ function showLuke(n) {
       '<div class="body">' +
       (l.img ? '<figure class="note" style="margin-bottom:10px"><img src="' + esc(l.img) + '" alt="' + esc(l.alt || '') + '">' +
         (l.caption ? '<figcaption>' + esc(l.caption) + '</figcaption>' : '') + '</figure>' : '') +
+      (l.gift ? giftButton(n, isSeen(n) ? 'Presangen' : 'Trykk her', 'Presangen', '') : '') +
       '<p class="no">Luke ' + n + '</p><h2>' + esc(l.title) + '</h2><p class="date">' + n + '. desember ' + YEAR + '</p>' +
         l.text.map(t => '<p class="t">' + esc(t) + '</p>').join('') + '</div>' +
     '</article>' +
@@ -242,14 +292,19 @@ function showLuke(n) {
 }
 
 function showGallery() {
-  const ns = [...byN.keys()].filter(n => isOpen(n) && byN.get(n).img).sort((a, b) => a - b);
+  const items = [];
+  [...byN.keys()].filter(isOpen).sort((a, b) => a - b).forEach(n => {
+    const l = byN.get(n);
+    if (l.img) items.push({ n, kind: 'photo', l });
+    if (l.gift) items.push({ n, kind: 'gift', l });
+  });
   const tilts = [-4, 3, -2, 5, -5, 2];
   viewGal.innerHTML =
     '<div class="nav"><a href="#">← Kalenderen</a></div>' +
     '<div class="head"><h1>Galleriet</h1><p>Bildene fra lukene, samlet på ett sted.</p></div>' +
-    (ns.length
-      ? '<ul class="gal">' + ns.map((n, i) => {
-          const l = byN.get(n);
+    (items.length
+      ? '<ul class="gal">' + items.map(({ n, kind, l }, i) => {
+          if (kind === 'gift') return '<li>' + giftButton(n, 'Presang · Luke ' + n, '', 'style="--r:' + tilts[i % tilts.length] + 'deg"') + '</li>';
           return '<li><a href="#luke-' + n + '"><figure class="note" style="--r:' + tilts[i % tilts.length] + 'deg">' +
             '<img src="' + esc(l.img) + '" alt="' + esc(l.alt || '') + '" loading="lazy">' +
             '<figcaption>Luke ' + n + '</figcaption></figure></a></li>';
@@ -280,6 +335,35 @@ function route() {
   }
   window.scrollTo(0, 0);
 }
+/* Presanger */
+function isSeen(n) { try { return localStorage.getItem('gift-' + n) === '1'; } catch (e) { return false; } }
+function giftButton(n, label, seenLabel, extra) {
+  return '<button type="button" class="giftbox' + (isSeen(n) ? ' seen' : '') + '" data-gift="' + n + '"' +
+    (seenLabel ? ' data-seenlabel="' + seenLabel + '"' : '') + ' ' + (extra || '') +
+    ' aria-label="Åpne presangen fra luke ' + n + '">' + GIFT + '<span>' + label + '</span></button>';
+}
+const ov = document.getElementById('giftov');
+function openGift(n) {
+  const l = byN.get(n);
+  if (!l || !l.gift) return;
+  ov.querySelector('.ov-k').textContent = l.gift.title;
+  ov.querySelector('.ov-m').textContent = l.gift.text;
+  ov.hidden = false;
+  try { localStorage.setItem('gift-' + n, '1'); } catch (e) {}
+  document.querySelectorAll('[data-gift="' + n + '"]').forEach(b => {
+    b.classList.add('seen');
+    if (b.dataset.seenlabel) b.querySelector('span').textContent = b.dataset.seenlabel;
+  });
+  ov.querySelector('.ov-x').focus();
+}
+function closeGift() { ov.hidden = true; }
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-gift]');
+  if (b) { openGift(parseInt(b.dataset.gift, 10)); return; }
+  if (e.target === ov || e.target.closest('.ov-x')) closeGift();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !ov.hidden) closeGift(); });
+
 showCount();
 buildGrid();
 window.addEventListener('hashchange', route);
