@@ -228,6 +228,17 @@ const LUKER = [
       title: "En liten presang",
       text: "Luke 2: Kvelden 14. desember skjer det noe spesielt. Book the date ;)"
     }
+  },
+  {
+    n: 3,
+    title: "Måneskinn",
+    wide: true,
+    img: "images/luke3.jpg",
+    alt: "Måneskinn som speiler seg i et stille vann, 26. september",
+    caption: "Bilde tatt 26. september, da alt gikk opp for meg. I måneskinn sto vi der og så utover et stille vann. Månen reflekterte i vannet som en enestående perle. Det som føltes som et jubileum, skulle bare være starten på det hele. Perlen derimot, kommer jeg tilbake til. IKKE glem det ❤️",
+    gifts: [
+      { title: "Tjenestekupong", text: "En tjenestekupong – en tjeneste fra meg til deg, kan være hva som helst! Og kan brukes når som helst :)" }
+    ]
   }
   /* NY LUKE HER */
 ];
@@ -290,7 +301,7 @@ function showLuke(n) {
   const single = g.length === 1 && !l.wide;
   const giftRow = g.length && !single
     ? '<div class="gifts">' + (l.giftsTitle ? '<h3>' + esc(l.giftsTitle) + '</h3>' : '') +
-      '<div class="gift-row">' + g.map((x, i) => giftButton(n, i, isSeen(n, i) ? 'Åpnet' : 'Gave ' + (i + 1), 'Åpnet', '')).join('') + '</div></div>'
+      '<div class="gift-row">' + g.map((x, i) => giftButton(n, i, isSeen(n, i) ? 'Åpnet' : (g.length === 1 ? 'Trykk her' : 'Gave ' + (i + 1)), 'Åpnet', '')).join('') + '</div></div>'
     : '';
   const photo = l.img ? '<img src="' + esc(l.img) + '" alt="' + esc(l.alt || '') + '">' : '';
   const cap = l.caption ? '<figcaption>' + esc(l.caption) + '</figcaption>' : '';
