@@ -130,6 +130,8 @@ a { color: inherit; }
 .wide figcaption { padding: 14px 20px 0; color: var(--ink-soft); font-size: .95rem; font-style: italic; line-height: 1.55; }
 .gifts h3 { font-family: var(--font-display); font-weight: 400; font-size: 1.35rem; margin: 26px 0 14px; }
 .gift-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.gift-row.center { display: flex; flex-wrap: wrap; justify-content: center; }
+.gift-row.center .giftbox { width: calc((100% - 24px) / 3); }
 .gift-row .giftbox { float: none; width: 100%; margin: 0; transform: none; padding: 14px 6px 10px; }
 
 /* Presang */
@@ -300,6 +302,24 @@ const LUKER = [
       ],
       tiers: []
     }
+  },
+  {
+    n: 5,
+    title: "Fem små hjerter",
+    text: [
+      "5. desember er her, Alma! Og jeg vet hvor mye du har gledet deg til å se Rebecka og Josefine! Så glad jeg blir på dine vegne ❤️",
+      "Jeg vet du ikke har så mye tid, ettersom du har besøk, men jeg ville bare ønske deg et så fint besøk. Og at du er i good company gjør meg glad ❤️ Nyt dagene sammen og hils fra meg!"
+    ],
+    giftsTitle: "5 små hjerter for 5. desember",
+    giftLabel: "Hjerte",
+    heartIcon: true,
+    gifts: [
+      { title: "Hjerte 1", text: "Utrolig" },
+      { title: "Hjerte 2", text: "Barmhjertig" },
+      { title: "Hjerte 3", text: "Elskende" },
+      { title: "Hjerte 4", text: "Omtenksom" },
+      { title: "Hjerte 5", text: "Du er alt jeg kunne ønsket meg ❤️" }
+    ]
   }
   /* NY LUKE HER */
 ];
@@ -328,6 +348,8 @@ const GIFT = '<svg viewBox="0 0 24 24" aria-hidden="true">' +
   '<g clip-path="url(#hc)"><rect class="rib" x="10.6" y="2" width="2.8" height="21"/><rect class="rib" x="1" y="10" width="22" height="2.6"/></g>' +
   '<g class="rib"><ellipse cx="9.2" cy="3.4" rx="2.7" ry="1.6" transform="rotate(-22 9.2 3.4)"/><ellipse cx="14.8" cy="3.4" rx="2.7" ry="1.6" transform="rotate(22 14.8 3.4)"/><circle cx="12" cy="4.2" r="1.2"/></g>' +
   '</svg>';
+
+const HEARTONLY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="heart" d="' + HEART + '"/></svg>';
 
 function buildGrid() {
   grid.innerHTML = '';
@@ -362,7 +384,7 @@ function showLuke(n) {
   const single = g.length === 1 && !l.wide;
   const giftRow = g.length && !single
     ? '<div class="gifts">' + (l.giftsTitle ? '<h3>' + esc(l.giftsTitle) + '</h3>' : '') +
-      '<div class="gift-row">' + g.map((x, i) => giftButton(n, i, isSeen(n, i) ? 'Åpnet' : (g.length === 1 ? 'Trykk her' : 'Gave ' + (i + 1)), 'Åpnet', '')).join('') + '</div></div>'
+      '<div class="gift-row' + (g.length % 3 ? ' center' : '') + '">' + g.map((x, i) => giftButton(n, i, isSeen(n, i) ? 'Åpnet' : (g.length === 1 ? 'Trykk her' : (l.giftLabel || 'Gave') + ' ' + (i + 1)), 'Åpnet', '')).join('') + '</div></div>'
     : '';
   const photo = l.img ? '<img src="' + esc(l.img) + '" alt="' + esc(l.alt || '') + '">' : '';
   const cap = l.caption ? '<figcaption>' + esc(l.caption) + '</figcaption>' : '';
@@ -395,7 +417,7 @@ function showGallery() {
     '<div class="head"><h1>Galleriet</h1><p>Bildene fra lukene, samlet på ett sted.</p></div>' +
     (items.length
       ? '<ul class="gal">' + items.map(({ n, kind, l, gi }, i) => {
-          if (kind === 'gift') return '<li>' + giftButton(n, gi, l.gifts.length > 1 ? 'Gave ' + (gi + 1) + ' · Luke ' + n : 'Presang · Luke ' + n, '', 'style="--r:' + tilts[i % tilts.length] + 'deg"') + '</li>';
+          if (kind === 'gift') return '<li>' + giftButton(n, gi, l.gifts.length > 1 ? (l.giftLabel || 'Gave') + ' ' + (gi + 1) + ' · Luke ' + n : 'Presang · Luke ' + n, '', 'style="--r:' + tilts[i % tilts.length] + 'deg"') + '</li>';
           return '<li><a href="#luke-' + n + '"><figure class="note" style="--r:' + tilts[i % tilts.length] + 'deg">' +
             '<img src="' + esc(l.img) + '" alt="' + esc(l.alt || '') + '" loading="lazy">' +
             '<figcaption>Luke ' + n + '</figcaption></figure></a></li>';
@@ -513,7 +535,7 @@ function isSeen(n, i) { try { return localStorage.getItem('gift-' + n + '-' + i)
 function giftButton(n, i, label, seenLabel, extra) {
   return '<button type="button" class="giftbox' + (isSeen(n, i) ? ' seen' : '') + '" data-gift="' + n + '-' + i + '"' +
     (seenLabel ? ' data-seenlabel="' + seenLabel + '"' : '') + ' ' + (extra || '') +
-    ' aria-label="Åpne gave ' + (i + 1) + ' fra luke ' + n + '">' + GIFT + '<span>' + label + '</span></button>';
+    ' aria-label="Åpne gave ' + (i + 1) + ' fra luke ' + n + '">' + (byN.get(n).heartIcon ? HEARTONLY : GIFT) + '<span>' + label + '</span></button>';
 }
 const ov = document.getElementById('giftov');
 function openGift(n, i) {
