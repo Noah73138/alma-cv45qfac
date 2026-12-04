@@ -152,6 +152,34 @@ a { color: inherit; }
   92% { transform: rotate(-8deg); }
   96% { transform: rotate(0deg); }
 }
+/* Fermi-spill */
+.quiz { margin-top: 8px; display: flex; flex-direction: column; gap: 16px; }
+.qcard { border: 1px solid var(--line); border-radius: 14px; padding: 18px; background: var(--bg); }
+.qno { margin: 0 0 6px; font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: var(--glow); font-weight: 600; }
+.qq { margin: 0 0 14px; font-family: var(--font-display); font-size: 1.2rem; line-height: 1.35; }
+.qlab { display: block; font-size: .9rem; color: var(--ink-soft); margin-bottom: 6px; }
+.qrow { display: flex; gap: 10px; }
+.qrow input { flex: 1; min-width: 0; font: 600 1.1rem var(--font-body); padding: 10px 12px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); }
+.qrow input:focus-visible { outline: 3px solid var(--glow); outline-offset: 1px; }
+.btn { border: 0; border-radius: 999px; background: var(--dusk); color: #fff; font: 600 .95rem var(--font-body); padding: 10px 22px; cursor: pointer; }
+.btn.next { align-self: flex-start; }
+.qerr { margin: 8px 0 0; min-height: 1.2em; color: var(--glow); font-size: .9rem; }
+.qhint { margin: 4px 0 0; color: var(--ink-soft); font-size: .85rem; }
+.qres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 0 10px; }
+.qres div { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+.qres dt { font-size: .75rem; color: var(--ink-soft); }
+.qres dd { margin: 2px 0 0; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.qres dd.sc { color: var(--glow); }
+.qdir { margin: 0 0 8px; color: var(--ink-soft); font-size: .9rem; }
+.qex { margin: 0 0 8px; font-size: .95rem; }
+.qcom { margin: 0; font-style: italic; }
+.final { text-align: center; }
+.qbig { margin: 4px 0; font-family: var(--font-display); font-size: 3rem; line-height: 1; color: var(--glow); }
+.qsub { margin: 0 0 14px; color: var(--ink-soft); font-size: .9rem; }
+.qtier { margin: 0 0 16px; font-family: var(--font-display); font-size: 1.3rem; }
+.qcopied { margin: 10px 0 0; min-height: 1.2em; font-size: .9rem; color: var(--ink-soft); }
+.linkbtn { display: block; margin: 12px auto 0; border: 0; background: none; color: var(--ink-soft); text-decoration: underline; cursor: pointer; font: .8rem var(--font-body); }
+
 .ov { position: fixed; inset: 0; z-index: 20; background: rgba(59, 20, 25, .6); display: flex; align-items: center; justify-content: center; padding: 20px; }
 .ov-card { background: var(--card); border-radius: 18px; padding: 28px 24px 22px; max-width: 380px; width: 100%; text-align: center; box-shadow: 0 24px 50px -20px rgba(0, 0, 0, .6); }
 .ov-k { margin: 0; font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; color: var(--glow); font-weight: 600; }
@@ -239,6 +267,39 @@ const LUKER = [
     gifts: [
       { title: "Tjenestekupong", text: "En tjenestekupong – en tjeneste fra meg til deg, kan være hva som helst! Og kan brukes når som helst :)" }
     ]
+  },
+  {
+    n: 4,
+    title: "Tre spørsmål",
+    text: [
+      "Hver dag er blitt en konkurranse med deg, Alma. Fra silent dinner i Lisboa, Bali beerpong i Sälen og Langesund, til FPL og Fermi har vi hver dag konkurrert. Mye hetsing, spesielt i FPL og i Bali beerpong, men det ble gjort med kjærlighet. Var vel slik at jeg hetset deg litt ekstra i Langesund og Sälen fordi jeg likte deg :) Til tross for all konkurranse vi har, pusher vi også hverandre til å bli bedre hver dag, og det er jeg kjempetakknemlig for, Alma. Du gjør meg til en bedre person hver dag ❤️",
+      "Med det sagt, tenkte jeg du kunne gjennomføre en spesiell versjon av Fermi. Lykke til!"
+    ],
+    quiz: {
+      questions: [
+        {
+          q: "Hvor mange ganger sier én person «jeg elsker deg» til partneren sin i løpet av 50 års ekteskap? Anslå et gjennomsnitt.",
+          unit: "ganger",
+          answer: 55000,
+          explain: "Omtrent 3 ganger om dagen × 365 dager × 50 år ≈ 55 000.",
+          comment: "Målet mitt er å doble gjennomsnittet med deg, Alma ❤️"
+        },
+        {
+          q: "Hvor mange dager av et samliv på rundt 60 år bruker et par i gjennomsnitt på å diskutere hvem som skal gjøre husarbeid, eller hva de skal ha til middag? Regn i hele døgn.",
+          unit: "dager",
+          answer: 228,
+          explain: "Omtrent 15 minutter om dagen i 60 år: 0,25 timer × 365 × 60 ≈ 5 500 timer, som er cirka 228 døgn.",
+          comment: "Til og med de små tingene er noe jeg ser frem til med deg!"
+        },
+        {
+          q: "Hvor mange flere år gleder jeg meg til å feire jul sammen med deg?",
+          unit: "år",
+          answer: 80,
+          comment: "Ser frem til å feire hver jul fremover sammen med deg Alma ❤️ Vi kommer til å gjøre de beste juletradisjonene sammen – for oss og for våre fremtidige barn ❤️"
+        }
+      ],
+      tiers: []
+    }
   }
   /* NY LUKE HER */
 ];
@@ -313,10 +374,11 @@ function showLuke(n) {
       (!l.wide && l.img ? '<figure class="note" style="margin-bottom:10px">' + photo + cap + '</figure>' : '') +
       (single ? giftButton(n, 0, isSeen(n, 0) ? 'Presangen' : 'Trykk her', 'Presangen', '') : '') +
       '<p class="no">Luke ' + n + '</p>' + (l.title ? '<h2>' + esc(l.title) + '</h2>' : '') + '<p class="date">' + n + '. desember ' + YEAR + '</p>' +
-        (l.text || []).map(t => '<p class="t">' + esc(t) + '</p>').join('') + giftRow + '</div>' +
+        (l.text || []).map(t => '<p class="t">' + esc(t) + '</p>').join('') + (l.quiz ? '<div class="quiz"></div>' : '') + giftRow + '</div>' +
     '</article>' +
     '<div class="pager"><span>' + (prev ? '<a href="#luke-' + prev + '">← Luke ' + prev + '</a>' : '') + '</span>' +
     '<span>' + (next ? '<a href="#luke-' + next + '">Luke ' + next + ' →</a>' : '') + '</span></div>';
+  if (l.quiz) renderQuiz(n, viewLuke.querySelector('.quiz'));
   document.title = 'Luke ' + n + ' – Julekalender for Alma';
 }
 
@@ -364,6 +426,88 @@ function route() {
   }
   window.scrollTo(0, 0);
 }
+/* Fermi-spill: tre spørsmål, ett forsøk hver, score = hvor mange ganger unna fasit */
+function fmtNum(x) { return x.toLocaleString('nb-NO'); }
+function fmtRatio(r) {
+  const d = r < 1.1 ? 2 : r < 10 ? 1 : 0;
+  return r.toLocaleString('nb-NO', { minimumFractionDigits: d, maximumFractionDigits: d }) + '×';
+}
+function parseGuess(raw) {
+  const t = String(raw).replace(/[\s ]/g, '').replace(',', '.');
+  if (!/^\d+(\.\d+)?$/.test(t)) return NaN;
+  return Number(t);
+}
+function renderQuiz(n, el) {
+  const qz = byN.get(n).quiz, Q = qz.questions, total = Q.length, key = 'quiz-' + n;
+  let guesses = [];
+  try { guesses = JSON.parse(localStorage.getItem(key) || '[]'); } catch (e) {}
+  if (!Array.isArray(guesses)) guesses = [];
+  let waiting = false; /* viser fasit før neste spørsmål */
+  const ratio = (g, a) => Math.max(g / a, a / g);
+
+  function reveal(k) {
+    const it = Q[k], g = guesses[k], r = ratio(g, it.answer);
+    const dir = r < 1.005 ? 'Blink! Helt riktig.' : g > it.answer ? 'Litt for høyt.' : 'Litt for lavt.';
+    return '<div class="qcard"><p class="qno">Spørsmål ' + (k + 1) + ' av ' + total + '</p><p class="qq">' + esc(it.q) + '</p>' +
+      '<dl class="qres"><div><dt>Du svarte</dt><dd>' + fmtNum(g) + '</dd></div><div><dt>Fasit</dt><dd>' + fmtNum(it.answer) + '</dd></div>' +
+      '<div><dt>Score</dt><dd class="sc">' + fmtRatio(r) + '</dd></div></dl>' +
+      '<p class="qdir">' + dir + ' Enhet: ' + esc(it.unit) + '.</p>' +
+      (it.explain ? '<p class="qex">' + esc(it.explain) + '</p>' : '') +
+      (it.comment ? '<p class="qcom">' + esc(it.comment) + '</p>' : '') + '</div>';
+  }
+  function form(i) {
+    const it = Q[i];
+    return '<form class="qcard qform" novalidate><p class="qno">Spørsmål ' + (i + 1) + ' av ' + total + '</p><p class="qq">' + esc(it.q) + '</p>' +
+      '<label class="qlab" for="qin">Ditt svar, i ' + esc(it.unit) + '</label>' +
+      '<div class="qrow"><input id="qin" inputmode="decimal" autocomplete="off" placeholder="Skriv et tall"><button class="btn" type="submit">Lås svar</button></div>' +
+      '<p class="qerr" role="alert"></p><p class="qhint">Ett forsøk per spørsmål. Ingen oppslag.</p></form>';
+  }
+  function summary() {
+    const rs = Q.map((it, k) => ratio(guesses[k], it.answer));
+    const avg = rs.reduce((a, b) => a + b, 0) / rs.length;
+    const tier = (qz.tiers || []).find(t => avg <= t.max);
+    const share = 'Julekalender, luke ' + n + ': ' + fmtRatio(avg) + ' i snitt (' + rs.map(fmtRatio).join(' · ') + ')';
+    return '<div class="qcard final"><p class="qno">Resultat</p><p class="qbig">' + fmtRatio(avg) + '</p>' +
+      '<p class="qsub">Snittet av de tre spørsmålene. 1× er perfekt, lavere er bedre.</p>' +
+      (tier ? '<p class="qtier">' + esc(tier.text) + '</p>' : '') +
+      '<button type="button" class="btn" data-copy="' + esc(share) + '">Kopier resultatet</button><p class="qcopied" role="status"></p>' +
+      (PREVIEW ? '<button type="button" class="linkbtn" data-reset>Nullstill (bare forhåndsvisning)</button>' : '') + '</div>';
+  }
+  function draw() {
+    const done = guesses.length;
+    let html = '';
+    for (let k = 0; k < done; k++) html += reveal(k);
+    if (done < total) {
+      if (waiting) html += '<button type="button" class="btn next" data-next>Neste spørsmål</button>';
+      else html += form(done);
+    } else if (!waiting) html += summary();
+    else html += '<button type="button" class="btn next" data-next>Se resultatet</button>';
+    el.innerHTML = html;
+    const f = el.querySelector('form');
+    if (f) f.addEventListener('submit', e => {
+      e.preventDefault();
+      const g = parseGuess(f.querySelector('#qin').value);
+      if (!(g > 0)) { f.querySelector('.qerr').textContent = 'Skriv et tall større enn 0.'; return; }
+      guesses.push(g);
+      try { localStorage.setItem(key, JSON.stringify(guesses)); } catch (e2) {}
+      waiting = true; draw();
+    });
+    const nx = el.querySelector('[data-next]');
+    if (nx) nx.addEventListener('click', () => { waiting = false; draw(); });
+    const cp = el.querySelector('[data-copy]');
+    if (cp) cp.addEventListener('click', () => {
+      const msg = el.querySelector('.qcopied'), txt = cp.dataset.copy;
+      (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(
+        () => { msg.textContent = 'Kopiert. Send den til meg ❤️'; },
+        () => { msg.textContent = 'Kunne ikke kopiere. Skriv av: ' + txt; });
+    });
+    const rs = el.querySelector('[data-reset]');
+    if (rs) rs.addEventListener('click', () => { guesses = []; try { localStorage.removeItem(key); } catch (e) {} waiting = false; draw(); });
+  }
+  /* Er alle spørsmål besvart ved innlasting, vis fasit og resultat uten ventetrinn */
+  draw();
+}
+
 /* Presanger */
 function isSeen(n, i) { try { return localStorage.getItem('gift-' + n + '-' + i) === '1'; } catch (e) { return false; } }
 function giftButton(n, i, label, seenLabel, extra) {
