@@ -134,6 +134,12 @@ a { color: inherit; }
 .gift-row.center .giftbox { width: calc((100% - 24px) / 3); }
 .gift-row .giftbox { float: none; width: 100%; margin: 0; transform: none; padding: 14px 6px 10px; }
 
+/* To bilder, ett i hvert hjørne */
+.corners { display: flex; justify-content: space-between; align-items: flex-start; margin: -48px -8px 10px; }
+.corners .note { float: none; width: 42%; max-width: 168px; margin: 0; }
+.corners .note:first-child { transform: rotate(-5deg); transform-origin: 10% 0; }
+.corners .note:last-child { transform: rotate(5deg); transform-origin: 90% 0; }
+
 /* Presang */
 .giftbox {
   float: right; clear: right; width: 100px; margin: -30px -4px 12px 14px; padding: 12px 6px 9px;
@@ -376,6 +382,10 @@ const LUKER = [
   {
     n: 7,
     title: "Göteborg",
+    imgs: [
+      { src: "images/luke7a.jpg", alt: "Alma med en kjempestor Kexchoklad med teksten «Du är bäst!» foran en fugleskremsel" },
+      { src: "images/luke7b.jpg", alt: "Noah og Alma foran gresskar på Liseberg, med en stor Kexchoklad" }
+    ],
     text: [
       "Mandag 7. desember, og jeg ønsker å ta deg tilbake til to dager jeg husker veldig godt. Det som skulle være en veldig skummel dag, 31. oktober, var alt annet enn det. Det tok litt tid før vi kom oss av gårde til Göteborg (power naps), men kvelden var fortsatt ung da vi kom frem til sentralstasjonen. Vi tok en så rask tur innom hotellet som vi kunne, før vi rettet kurs mot Liseberg. Og høydepunktet der må vel ha vært KEX chokoladen!",
       "1. november var en dag jeg spesielt ser tilbake på. Hver dag er utrolig med deg, Alma, men denne dagen holder jeg ekstra nær hjertet mitt. Å se gleden du hadde av å vise meg det spennende, grusomme, men lærerike du har vært gjennom de siste 5 årene var noe jeg satte stor pris på. Den beste gåturen jeg har hatt på flere år var med deg i Göteborg. Jeg ser frem til å kunne vise deg litt av meg når du kommer til Norge.",
@@ -456,6 +466,7 @@ function showLuke(n) {
     '<article class="luke">' +
       (l.wide && l.img ? '<figure class="wide">' + photo + cap + '</figure>' : '') +
       '<div class="body">' +
+      (l.imgs ? '<div class="corners">' + l.imgs.map(im => '<figure class="note"><img src="' + esc(im.src) + '" alt="' + esc(im.alt || '') + '"></figure>').join('') + '</div>' : '') +
       (!l.wide && l.img ? '<figure class="note" style="margin-bottom:10px">' + photo + cap + '</figure>' : '') +
       (single ? giftButton(n, 0, isSeen(n, 0) ? 'Presangen' : 'Trykk her', 'Presangen', '') : '') +
       '<p class="no">Luke ' + n + '</p>' + (l.title ? '<h2>' + esc(l.title) + '</h2>' : '') + '<p class="date">' + n + '. desember ' + YEAR + '</p>' +
@@ -473,6 +484,7 @@ function showGallery() {
   [...byN.keys()].filter(isOpen).sort((a, b) => a - b).forEach(n => {
     const l = byN.get(n);
     if (l.img) items.push({ n, kind: 'photo', l });
+    (l.imgs || []).forEach(im => items.push({ n, kind: 'photo', l: Object.assign({}, l, { img: im.src, alt: im.alt }) }));
     l.gifts.forEach((x, gi) => items.push({ n, kind: 'gift', l, gi }));
   });
   const tilts = [-4, 3, -2, 5, -5, 2];
