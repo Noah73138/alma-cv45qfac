@@ -182,6 +182,28 @@ a { color: inherit; }
 .qcopied { margin: 10px 0 0; min-height: 1.2em; font-size: .9rem; color: var(--ink-soft); }
 .linkbtn { display: block; margin: 12px auto 0; border: 0; background: none; color: var(--ink-soft); text-decoration: underline; cursor: pointer; font: .8rem var(--font-body); }
 
+/* Bokstavspill */
+.game { margin-top: 28px; }
+.game h3 { font-family: var(--font-display); font-weight: 400; font-size: 1.35rem; margin: 0 0 8px; }
+.gintro { margin: 0 0 14px; color: var(--ink-soft); font-size: .95rem; }
+.gboard { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 20px; margin: 18px 0; }
+.gword { display: flex; gap: 4px; }
+.gslot { width: 32px; height: 40px; padding: 0; border: 1.5px dashed var(--line); border-radius: 6px; background: transparent; cursor: pointer; }
+.gslot.filled { border-style: solid; border-color: transparent; }
+.gtile { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 44px; border-radius: 6px;
+  background: #fbeed3; color: #3b1419; border: 1px solid #e0c58f; box-shadow: 0 2px 0 #d3b676; cursor: pointer;
+  font: 700 1.2rem var(--font-display); }
+.gslot .gtile { width: 100%; height: 100%; box-shadow: none; }
+.gslot.ok .gtile { background: #fff; border-color: var(--glow); color: var(--glow); }
+.grack { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 18px 0 10px; }
+.gbtns { display: flex; justify-content: center; gap: 22px; }
+.gbtns .linkbtn { display: inline; margin: 0; }
+.gmsg { margin: 10px 0 0; min-height: 1.3em; text-align: center; color: var(--ink-soft); font-size: .9rem; }
+.gbig { margin: 6px 0 0; text-align: center; font-family: var(--font-display); font-size: 1.7rem; color: var(--glow); }
+.shake { animation: shake .4s; }
+@keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+@media (prefers-reduced-motion: reduce) { .shake { animation: none; } }
+
 .ov { position: fixed; inset: 0; z-index: 20; background: rgba(59, 20, 25, .6); display: flex; align-items: center; justify-content: center; padding: 20px; }
 .ov-card { background: var(--card); border-radius: 18px; padding: 28px 24px 22px; max-width: 380px; width: 100%; text-align: center; box-shadow: 0 24px 50px -20px rgba(0, 0, 0, .6); }
 .ov-k { margin: 0; font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; color: var(--glow); font-weight: 600; }
@@ -320,6 +342,22 @@ const LUKER = [
       { title: "Hjerte 4", text: "Omtenksom ❤️" },
       { title: "Hjerte 5", text: "Du er alt jeg kunne ønsket meg ❤️" }
     ]
+  },
+  {
+    n: 6,
+    title: "2. advent",
+    text: [
+      "6. desember og 2. advent! Under en uke til vi ses igjen (22. november nå – pain). Først og fremst håper jeg helgen din har vært bra med Rebecka og Josefine, og jeg gleder meg til dagen jeg får møte dem ❤️",
+      "Ettersom det er 2. advent, ønsker jeg å dele to ting jeg er takknemlig for:",
+      "1. Team: Det er deg og meg (vi), og jeg er takknemlig for å ha deg på alle sett og vis; venn, kjæreste og partner ❤️",
+      "2. Lytter: Du er den letteste personen jeg har å snakke med. Og det gjør det så lett for meg å kunne dele det jeg har på hjertet med deg. Det elsker jeg deg for ❤️"
+    ],
+    game: {
+      title: "Dagens aktivitet",
+      intro: "Bokstavene ligger i feil rekkefølge. Trykk på dem for å legge dem på brettet. Hva skal stå der?",
+      phrase: "JEG ELSKER DEG",
+      win: "Rett! Jeg elsker deg ❤️"
+    }
   }
   /* NY LUKE HER */
 ];
@@ -396,11 +434,12 @@ function showLuke(n) {
       (!l.wide && l.img ? '<figure class="note" style="margin-bottom:10px">' + photo + cap + '</figure>' : '') +
       (single ? giftButton(n, 0, isSeen(n, 0) ? 'Presangen' : 'Trykk her', 'Presangen', '') : '') +
       '<p class="no">Luke ' + n + '</p>' + (l.title ? '<h2>' + esc(l.title) + '</h2>' : '') + '<p class="date">' + n + '. desember ' + YEAR + '</p>' +
-        (l.text || []).map(t => '<p class="t">' + esc(t) + '</p>').join('') + (l.quiz ? '<div class="quiz"></div>' : '') + giftRow + '</div>' +
+        (l.text || []).map(t => '<p class="t">' + esc(t) + '</p>').join('') + (l.quiz ? '<div class="quiz"></div>' : '') + (l.game ? '<div class="game"></div>' : '') + giftRow + '</div>' +
     '</article>' +
     '<div class="pager"><span>' + (prev ? '<a href="#luke-' + prev + '">← Luke ' + prev + '</a>' : '') + '</span>' +
     '<span>' + (next ? '<a href="#luke-' + next + '">Luke ' + next + ' →</a>' : '') + '</span></div>';
   if (l.quiz) renderQuiz(n, viewLuke.querySelector('.quiz'));
+  if (l.game) renderGame(n, viewLuke.querySelector('.game'));
   document.title = 'Luke ' + n + ' – Julekalender for Alma';
 }
 
@@ -527,6 +566,68 @@ function renderQuiz(n, el) {
     if (rs) rs.addEventListener('click', () => { guesses = []; try { localStorage.removeItem(key); } catch (e) {} waiting = false; draw(); });
   }
   /* Er alle spørsmål besvart ved innlasting, vis fasit og resultat uten ventetrinn */
+  draw();
+}
+
+/* Bokstavspill: legg brikkene i riktig rekkefølge */
+function renderGame(n, el) {
+  const g = byN.get(n).game, key = 'game-' + n;
+  const words = g.phrase.toUpperCase().split(' ');
+  const flat = words.join('').split('');
+  const tiles = flat.map((ch, id) => ({ id, ch }));
+  let slots = Array(flat.length).fill(-1);
+  let solved = false, msg = '', shake = false;
+  try { solved = localStorage.getItem(key) === '1'; } catch (e) {}
+  function shuffled() {
+    let a;
+    do {
+      a = tiles.map(t => t.id);
+      for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    } while (a.every((id, i) => tiles[id].ch === flat[i]));
+    return a;
+  }
+  let order = shuffled();
+  if (solved) slots = tiles.map(t => t.id);
+
+  function draw() {
+    let idx = 0;
+    const board = words.map(w => '<div class="gword">' + [...w].map(() => {
+      const i = idx++, tid = slots[i];
+      return '<button type="button" class="gslot' + (tid >= 0 ? ' filled' : '') + (solved ? ' ok' : '') + '" data-slot="' + i + '" aria-label="Plass ' + (i + 1) + '">' +
+        (tid >= 0 ? '<span class="gtile">' + tiles[tid].ch + '</span>' : '') + '</button>';
+    }).join('') + '</div>').join('');
+    const rack = order.filter(id => !slots.includes(id)).map(id => '<button type="button" class="gtile" data-tile="' + id + '">' + tiles[id].ch + '</button>').join('');
+    el.innerHTML = '<h3>' + esc(g.title) + '</h3><p class="gintro">' + esc(g.intro) + '</p>' +
+      '<div class="gboard' + (shake ? ' shake' : '') + '">' + board + '</div>' +
+      (solved
+        ? '<p class="gbig">' + esc(g.win) + '</p>'
+        : '<div class="grack">' + rack + '</div><div class="gbtns"><button type="button" class="linkbtn" data-shuffle>Stokk bokstavene</button>' +
+          '<button type="button" class="linkbtn" data-clear>Nullstill</button></div><p class="gmsg" role="status">' + esc(msg) + '</p>') +
+      (PREVIEW && solved ? '<button type="button" class="linkbtn" data-greset>Nullstill (bare forhåndsvisning)</button>' : '');
+    shake = false;
+    el.querySelectorAll('[data-tile]').forEach(b => b.addEventListener('click', () => {
+      const i = slots.indexOf(-1);
+      if (i < 0) return;
+      slots[i] = parseInt(b.dataset.tile, 10);
+      msg = '';
+      if (slots.every(t => t >= 0)) {
+        if (slots.every((t, k) => tiles[t].ch === flat[k])) {
+          solved = true;
+          try { localStorage.setItem(key, '1'); } catch (e) {}
+        } else { msg = 'Ikke helt. Trykk på en bokstav på brettet for å flytte den tilbake.'; shake = true; }
+      }
+      draw();
+    }));
+    el.querySelectorAll('[data-slot]').forEach(b => b.addEventListener('click', () => {
+      const i = parseInt(b.dataset.slot, 10);
+      if (solved || slots[i] < 0) return;
+      slots[i] = -1; msg = ''; draw();
+    }));
+    const sh = el.querySelector('[data-shuffle]'); if (sh) sh.addEventListener('click', () => { order = shuffled(); draw(); });
+    const cl = el.querySelector('[data-clear]'); if (cl) cl.addEventListener('click', () => { slots.fill(-1); msg = ''; draw(); });
+    const rs = el.querySelector('[data-greset]');
+    if (rs) rs.addEventListener('click', () => { try { localStorage.removeItem(key); } catch (e) {} solved = false; slots.fill(-1); order = shuffled(); draw(); });
+  }
   draw();
 }
 
