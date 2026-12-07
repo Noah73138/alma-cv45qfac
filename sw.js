@@ -1,5 +1,5 @@
 /* Enkel offline-støtte. Siden hentes fra nettet først, så nye luker dukker opp uten at appen må installeres på nytt. */
-const CACHE = 'julekalender-v1';
+const CACHE = 'julekalender-v2';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'apple-touch-icon.png', 'images/luke1.jpg'];
 
 self.addEventListener('install', e => {
@@ -20,7 +20,7 @@ self.addEventListener('fetch', e => {
   const isPage = req.mode === 'navigate' || new URL(req.url).pathname.endsWith('index.html');
   if (isPage) {
     e.respondWith(
-      fetch(req).then(res => {
+      fetch(req, { cache: 'no-store' }).then(res => {
         const copy = res.clone();
         caches.open(CACHE).then(c => c.put(req, copy));
         return res;
