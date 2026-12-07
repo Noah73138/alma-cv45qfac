@@ -211,7 +211,9 @@ a { color: inherit; }
 @media (prefers-reduced-motion: reduce) { .shake { animation: none; } }
 
 .ov { position: fixed; inset: 0; z-index: 20; background: rgba(59, 20, 25, .6); display: flex; align-items: center; justify-content: center; padding: 20px; }
-.ov-card { background: var(--card); border-radius: 18px; padding: 28px 24px 22px; max-width: 380px; width: 100%; text-align: center; box-shadow: 0 24px 50px -20px rgba(0, 0, 0, .6); }
+.ov-img { display: block; width: 100%; max-height: 300px; object-fit: cover; border-radius: 12px; margin: 0 0 16px; }
+.giftbox.soon { opacity: .45; cursor: default; animation: none; }
+.ov-card { max-height: calc(100vh - 40px); overflow-y: auto; background: var(--card); border-radius: 18px; padding: 28px 24px 22px; max-width: 380px; width: 100%; text-align: center; box-shadow: 0 24px 50px -20px rgba(0, 0, 0, .6); }
 .ov-k { margin: 0; font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; color: var(--glow); font-weight: 600; }
 .ov-m { margin: 12px 0 24px; font-family: var(--font-display); font-size: 1.55rem; line-height: 1.3; text-wrap: balance; }
 .ov-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 0 0 18px; }
@@ -254,6 +256,7 @@ a { color: inherit; }
   <div class="ov-card" role="dialog" aria-modal="true" aria-labelledby="gift-t">
     <p class="ov-k" id="gift-t"></p>
     <p class="ov-m"></p>
+    <img class="ov-img" alt="" hidden>
     <div class="ov-links"></div>
     <button type="button" class="ov-x">Lukk</button>
   </div>
@@ -393,6 +396,27 @@ const LUKER = [
       "Du gjør alt svart-hvitt til fargerikt, Alma.",
       "Jeg håper du får en fin dag ❤️"
     ]
+  },
+  {
+    n: 8,
+    title: "Hva skal vi lage?",
+    text: [
+      "8. desember og tiden nærmer seg før vi ses igjen! Til og med det lille som å lage mat med deg er gøy!",
+      "Derfor behøver jeg din hjelp: Neste uke har jeg lyst til å prøve en ny matrett, men jeg trenger hjelpen din! Nedenfor har jeg tre forslag, og jeg trenger din ærlige mening på hvilken du ønsker å prøve først :)"
+    ],
+    giftsTitle: "Tre forslag",
+    giftLabel: "Forslag",
+    gifts: [
+      {
+        title: "Forslag 1",
+        text: "One pan mediterranean kyckling och ris",
+        img: "images/luke8-1.jpg",
+        alt: "Kylling, ris, oliven og cherrytomater med dill i en stor panne",
+        links: [{ label: "Se oppskriften", url: "https://pamelasalzman.com/mediterranean-skillet-chicken-and-rice-recipe/" }]
+      },
+      { soon: true },
+      { soon: true }
+    ]
   }
   /* NY LUKE HER */
 ];
@@ -457,7 +481,7 @@ function showLuke(n) {
   const single = g.length === 1 && !l.wide;
   const giftRow = g.length && !single
     ? '<div class="gifts">' + (l.giftsTitle ? '<h3>' + esc(l.giftsTitle) + '</h3>' : '') +
-      '<div class="gift-row' + (g.length % 3 ? ' center' : '') + '">' + g.map((x, i) => giftButton(n, i, isSeen(n, i) ? 'Åpnet' : (g.length === 1 ? 'Trykk her' : (l.giftLabel || 'Gave') + ' ' + (i + 1)), 'Åpnet', '')).join('') + '</div></div>'
+      '<div class="gift-row' + (g.length % 3 ? ' center' : '') + '">' + g.map((x, i) => x.soon ? soonButton((l.giftLabel || 'Gave') + ' ' + (i + 1)) : giftButton(n, i, isSeen(n, i) ? 'Åpnet' : (g.length === 1 ? 'Trykk her' : (l.giftLabel || 'Gave') + ' ' + (i + 1)), 'Åpnet', '')).join('') + '</div></div>'
     : '';
   const photo = l.img ? '<img src="' + esc(l.img) + '" alt="' + esc(l.alt || '') + '">' : '';
   const cap = l.caption ? '<figcaption>' + esc(l.caption) + '</figcaption>' : '';
@@ -485,7 +509,7 @@ function showGallery() {
     const l = byN.get(n);
     if (l.img) items.push({ n, kind: 'photo', l });
     (l.imgs || []).forEach(im => items.push({ n, kind: 'photo', l: Object.assign({}, l, { img: im.src, alt: im.alt }) }));
-    l.gifts.forEach((x, gi) => items.push({ n, kind: 'gift', l, gi }));
+    l.gifts.forEach((x, gi) => { if (!x.soon) items.push({ n, kind: 'gift', l, gi }); });
   });
   const tilts = [-4, 3, -2, 5, -5, 2];
   viewGal.innerHTML =
@@ -675,6 +699,9 @@ function giftButton(n, i, label, seenLabel, extra) {
     (seenLabel ? ' data-seenlabel="' + seenLabel + '"' : '') + ' ' + (extra || '') +
     ' aria-label="Åpne gave ' + (i + 1) + ' fra luke ' + n + '">' + (byN.get(n).heartIcon ? HEARTONLY : GIFT) + '<span>' + label + '</span></button>';
 }
+function soonButton(label) {
+  return '<button type="button" class="giftbox soon" disabled aria-label="' + label + ', kommer snart">' + GIFT + '<span>' + label + '</span></button>';
+}
 const ov = document.getElementById('giftov');
 function openGift(n, i) {
   const l = byN.get(n);
@@ -682,6 +709,8 @@ function openGift(n, i) {
   if (!g) return;
   ov.querySelector('.ov-k').textContent = g.title;
   ov.querySelector('.ov-m').textContent = g.text;
+  const oi = ov.querySelector('.ov-img');
+  if (g.img) { oi.src = g.img; oi.alt = g.alt || ''; oi.hidden = false; } else { oi.hidden = true; oi.removeAttribute('src'); }
   ov.querySelector('.ov-links').innerHTML = (g.links || []).map(x => '<a href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer">' + esc(x.label) + '</a>').join('');
   ov.hidden = false;
   try { localStorage.setItem('gift-' + n + '-' + i, '1'); } catch (e) {}
