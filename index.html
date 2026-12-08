@@ -444,9 +444,13 @@ const LUKER = [
       "Ønsker dig en fin dag Alma, och jag tänker på dig!",
       "(Håper du ikke fikk en stroke av å lese det hahaha. Prøver mitt beste på å skrive svensk!)"
     ],
-    giftsTitle: "Dagens aktivitet",
-    giftLabel: "Gåte",
-    gifts: [{ soon: true }]
+    riddle: {
+      title: "Dagens gåte",
+      question: "Offisielt er det en kort hvil midt på dagen. Hos oss har det et dobbeltliv. Det skjer helst i en seng, men sove gjør vi sjelden. To ord, begge engelske. Hva er det?",
+      answers: ["powernap"],
+      hint: "Det første ordet betyr kraft.",
+      win: "Power nap ❤️"
+    }
   }
   /* NY LUKE HER */
 ];
@@ -524,12 +528,13 @@ function showLuke(n) {
       (!l.wide && l.img ? '<figure class="note" style="margin-bottom:10px">' + photo + cap + '</figure>' : '') +
       (single ? giftButton(n, 0, isSeen(n, 0) ? 'Presangen' : 'Trykk her', 'Presangen', '') : '') +
       '<p class="no">Luke ' + n + '</p>' + (l.title ? '<h2>' + esc(l.title) + '</h2>' : '') + '<p class="date">' + n + '. desember ' + YEAR + '</p>' +
-        (l.text || []).map(t => '<p class="t">' + esc(t) + '</p>').join('') + (l.quiz ? '<div class="quiz"></div>' : '') + (l.game ? '<div class="game"></div>' : '') + giftRow + '</div>' +
+        (l.text || []).map(t => '<p class="t">' + esc(t) + '</p>').join('') + (l.quiz ? '<div class="quiz"></div>' : '') + (l.game ? '<div class="game"></div>' : '') + (l.riddle ? '<div class="game riddle"></div>' : '') + giftRow + '</div>' +
     '</article>' +
     '<div class="pager"><span>' + (prev ? '<a href="#luke-' + prev + '">← Luke ' + prev + '</a>' : '') + '</span>' +
     '<span>' + (next ? '<a href="#luke-' + next + '">Luke ' + next + ' →</a>' : '') + '</span></div>';
   if (l.quiz) renderQuiz(n, viewLuke.querySelector('.quiz'));
   if (l.game) renderGame(n, viewLuke.querySelector('.game'));
+  if (l.riddle) renderRiddle(n, viewLuke.querySelector('.riddle'));
   document.title = 'Luke ' + n + ' – Julekalender for Alma';
 }
 
@@ -661,6 +666,36 @@ function renderQuiz(n, el) {
 }
 
 /* Bokstavspill: legg brikkene i riktig rekkefølge */
+function renderRiddle(n, el) {
+  const r = byN.get(n).riddle, key = 'riddle-' + n;
+  const norm = x => x.toLowerCase().replace(/[^a-zæøåäö]/g, '');
+  let solved = false, tries = 0, msg = '';
+  try { solved = localStorage.getItem(key) === '1'; } catch (e) {}
+  function draw() {
+    el.innerHTML = '<h3>' + esc(r.title) + '</h3><p class="gintro">' + esc(r.question) + '</p>' +
+      (solved
+        ? '<p class="gbig">' + esc(r.win) + '</p>'
+        : '<form class="qrow" autocomplete="off"><input type="text" aria-label="Svaret ditt" placeholder="Svaret ditt" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="btn" type="submit">Svar</button></form>' +
+          '<p class="qerr" role="status">' + esc(msg) + '</p>' +
+          (tries >= 2 ? '<p class="qhint">Hint: ' + esc(r.hint) + '</p>' : '')) +
+      (PREVIEW && solved ? '<button type="button" class="linkbtn" data-rreset>Nullstill (bare forhåndsvisning)</button>' : '');
+    const f = el.querySelector('form');
+    if (f) f.addEventListener('submit', ev => {
+      ev.preventDefault();
+      const v = norm(f.querySelector('input').value);
+      if (!v) return;
+      if (r.answers.some(a => norm(a) === v)) {
+        solved = true;
+        try { localStorage.setItem(key, '1'); } catch (e) {}
+      } else { tries++; msg = 'Ikke helt. Prøv igjen.'; }
+      draw();
+    });
+    const rs = el.querySelector('[data-rreset]');
+    if (rs) rs.addEventListener('click', () => { try { localStorage.removeItem(key); } catch (e) {} solved = false; tries = 0; msg = ''; draw(); });
+  }
+  draw();
+}
+
 function renderGame(n, el) {
   const g = byN.get(n).game, key = 'game-' + n;
   const words = g.phrase.toUpperCase().split(' ');
