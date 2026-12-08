@@ -669,7 +669,7 @@ function renderQuiz(n, el) {
 function renderRiddle(n, el) {
   const r = byN.get(n).riddle, key = 'riddle-' + n;
   const norm = x => x.toLowerCase().replace(/[^a-zæøåäö]/g, '');
-  let solved = false, showHint = false, msg = '';
+  let solved = false, msg = '';
   try { solved = localStorage.getItem(key) === '1'; } catch (e) {}
   function draw() {
     el.innerHTML = '<h3>' + esc(r.title) + '</h3><p class="gintro">' + esc(r.question) + '</p>' +
@@ -677,7 +677,7 @@ function renderRiddle(n, el) {
         ? '<p class="gbig">' + esc(r.win) + '</p>'
         : '<form class="qrow" autocomplete="off"><input type="text" aria-label="Svaret ditt" placeholder="Svaret ditt" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="btn" type="submit">Svar</button></form>' +
           '<p class="qerr" role="status">' + esc(msg) + '</p>' +
-          (showHint ? '<p class="qhint">Hint: ' + esc(r.hint) + '</p>' : '<button type="button" class="linkbtn" data-hint>Vis hint</button>')) +
+          '<p class="qhint">Hint: ' + esc(r.hint) + '</p>') +
       (PREVIEW && solved ? '<button type="button" class="linkbtn" data-rreset>Nullstill (bare forhåndsvisning)</button>' : '');
     const f = el.querySelector('form');
     if (f) f.addEventListener('submit', ev => {
@@ -690,10 +690,8 @@ function renderRiddle(n, el) {
       } else { msg = 'Ikke helt. Prøv igjen.'; }
       draw();
     });
-    const hb = el.querySelector('[data-hint]');
-    if (hb) hb.addEventListener('click', () => { showHint = true; draw(); });
     const rs = el.querySelector('[data-rreset]');
-    if (rs) rs.addEventListener('click', () => { try { localStorage.removeItem(key); } catch (e) {} solved = false; showHint = false; msg = ''; draw(); });
+    if (rs) rs.addEventListener('click', () => { try { localStorage.removeItem(key); } catch (e) {} solved = false; msg = ''; draw(); });
   }
   draw();
 }
