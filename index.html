@@ -205,6 +205,7 @@ a { color: inherit; }
 .gbtns { display: flex; justify-content: center; gap: 22px; }
 .gbtns .linkbtn { display: inline; margin: 0; }
 .gmsg { margin: 10px 0 0; min-height: 1.3em; text-align: center; color: var(--ink-soft); font-size: .9rem; }
+.gbig.gwin { font-size: 1.3rem; line-height: 1.4; }
 .gbig { margin: 6px 0 0; text-align: center; font-family: var(--font-display); font-size: 1.7rem; color: var(--glow); }
 .shake { animation: shake .4s; }
 @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
@@ -440,16 +441,17 @@ const LUKER = [
     text: [
       "9. desember og det er lille-lørdag! Ikke lenge igjen før jul nå, JAJAMEN! Och jag gleder mig til å kunne feire og myse med dig i det som blir vår første av ufattelige mange julefeiringer sammen. Tyvärr er vi ikke sammen den 24. desember, men vi har så mye annet å glede oss til rundt jul!",
       "Så spent og gleder meg så mye til å møte familien din! Jag får sommerfugler i magen av å bare tenke på det! Men dette er noe jag kommer tilbake til i en senere luke :) For vi har jo noen dager i Halmstad før jul! Ser frem til å omgås med deg igjen och kunne dele och motta kjærlighet gjennom physical touch. Det är en følelse jag lengter efter! AND I CAN'T WAIT TO GIVE YOU A BIG HUG!",
-      "En annen ting jag ser frem til er å kunne åpne denne kalenderen ved din side hver morgen, så du kan se och føle det jag føler når jag sitter her och skriver dette <3",
+      "En annen ting jag ser frem til er å kunne åpne denne kalenderen ved din side hver morgen, så du kan se och føle det jag føler når jag sitter her och skriver dette ❤️",
       "Ønsker dig en fin dag Alma, och jag tänker på dig!",
-      "(Håper du ikke fikk en stroke av å lese det hahaha. Prøver mitt beste på å skrive svensk!)"
+      "(Håper du ikke fikk en stroke av å lese det hahaha. Prøver mitt beste på å skrive svensk!)",
+      "Selv har jeg laget en liten gåte du kan gruble over i dag tidlig. Laget med masse kjærlighet ❤️"
     ],
     riddle: {
       title: "Dagens gåte",
       question: "Offisielt har det en helt annen betydning, men for oss har det et dobbeltliv! I sin perfekte konstruksjon tar det sin tid, men vi liker begge å gjøre det. I motsetning til sin faktiske betydning, er dette noe vi kan gjøre nesten hvor som helst! Hva er det?",
       answers: ["powernap"],
       hint: "Bingokort",
-      win: "Power nap ❤️"
+      win: "Helt riktig! Savner dette, men ikke lenge igjen. Elsker deg Alma ❤️ Ha en super dag!"
     }
   }
   /* NY LUKE HER */
@@ -674,7 +676,7 @@ function renderRiddle(n, el) {
   function draw() {
     el.innerHTML = '<h3>' + esc(r.title) + '</h3><p class="gintro">' + esc(r.question) + '</p>' +
       (solved
-        ? '<p class="gbig">' + esc(r.win) + '</p>'
+        ? '<p class="gbig gwin">' + esc(r.win) + '</p>'
         : '<form class="qrow" autocomplete="off"><input type="text" aria-label="Svaret ditt" placeholder="Svaret ditt" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="btn" type="submit">Svar</button></form>' +
           '<p class="qerr" role="status">' + esc(msg) + '</p>' +
           '<p class="qhint">Hint: ' + esc(r.hint) + '</p>') +
