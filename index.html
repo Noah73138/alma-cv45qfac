@@ -110,6 +110,13 @@ a { color: inherit; }
 .nav a { text-decoration: none; color: var(--ink-soft); padding: 4px 0; }
 .nav a:hover { color: var(--ink); }
 .luke { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 16px; margin-top: 36px; }
+.sprinkle { pointer-events: none; }
+.sh { position: absolute; fill: var(--dusk); z-index: 1; }
+.sh1 { width: 30px; top: 26%; right: -13px; transform: rotate(14deg); opacity: .9; }
+.sh2 { width: 22px; top: 42%; left: -10px; transform: rotate(-16deg); opacity: .75; }
+.sh3 { width: 34px; top: 63%; right: -15px; transform: rotate(-10deg); opacity: .85; }
+.sh4 { width: 26px; top: 81%; left: -12px; transform: rotate(12deg); opacity: .9; }
+.sh5 { width: 20px; bottom: -10px; right: 30px; transform: rotate(-18deg); opacity: .7; }
 .luke .body { padding: 24px 20px 28px; }
 .luke .body::after { content: ""; display: block; clear: both; }
 .note {
@@ -457,6 +464,7 @@ const LUKER = [
   {
     n: 10,
     title: "Taper-premien",
+    hearts: true,
     text: [
       "Heihei Alma! 10. desember er her, JAJAMEN tiden flyr forbi:)",
       "I dag ønsker jeg å ta deg tilbake til en veldig spesiell dag, nemlig fredag, 21. august! Og om du har glemt dagen helt, så markerer dette dagen FPL begynte. Dagen i seg selv var jo veldig spesiell, og jeg husker godt at vi snakket sammen før du skulle til Smilla, der vi gikk over laget ditt en siste gang!",
@@ -539,6 +547,7 @@ function showLuke(n) {
   viewLuke.innerHTML =
     '<div class="nav"><a href="#">← Kalenderen</a></div>' +
     '<article class="luke">' +
+      (l.hearts ? '<div class="sprinkle" aria-hidden="true">' + [1,2,3,4,5].map(k => '<svg class="sh sh' + k + '" viewBox="0 0 24 24"><path d="' + HEART + '"/></svg>').join('') + '</div>' : '') +
       (l.wide && l.img ? '<figure class="wide">' + photo + cap + '</figure>' : '') +
       '<div class="body">' +
       (l.imgs ? '<div class="corners">' + l.imgs.map(im => '<figure class="note"><img src="' + esc(im.src) + '" alt="' + esc(im.alt || '') + '"></figure>').join('') + '</div>' : '') +
