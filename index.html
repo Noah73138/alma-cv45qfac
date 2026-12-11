@@ -117,6 +117,13 @@ a { color: inherit; }
 .sh3 { width: 34px; top: 63%; right: -15px; transform: rotate(-10deg); opacity: .85; }
 .sh4 { width: 26px; top: 81%; left: -12px; transform: rotate(12deg); opacity: .9; }
 .sh5 { width: 20px; bottom: -10px; right: 30px; transform: rotate(-18deg); opacity: .7; }
+.sh6 { width: 24px; top: 8%; left: -11px; transform: rotate(-12deg); opacity: .85; }
+.sh7 { width: 18px; top: 35%; right: -9px; transform: rotate(20deg); opacity: .7; }
+.sh8 { width: 32px; top: 54%; left: -15px; transform: rotate(10deg); opacity: .8; }
+.sh9 { width: 22px; top: 72%; right: -10px; transform: rotate(-22deg); opacity: .75; }
+.sh10 { width: 28px; bottom: -12px; left: 38px; transform: rotate(16deg); opacity: .85; }
+.sh11 { width: 18px; top: -9px; right: 40%; transform: rotate(-14deg); opacity: .7; }
+.sh12 { width: 22px; top: 92%; right: -10px; transform: rotate(14deg); opacity: .8; }
 .luke .body { padding: 24px 20px 28px; }
 .luke .body::after { content: ""; display: block; clear: both; }
 .note {
@@ -493,7 +500,7 @@ const LUKER = [
   {
     n: 12,
     title: "Om noen timer",
-    hearts: true,
+    hearts: 12,
     text: [
       "12. desember er en dag jeg har ventet lenge på! Endelig, om bare noen timer ses vi igjen. Ser frem til å gi deg en bamseklem:)",
       "Alt vi har å se frem til ligger nå foran oss, og forhåpentligvis ligger vår lengste pause fra hverandre i fortiden ❤️",
@@ -573,7 +580,7 @@ function showLuke(n) {
   viewLuke.innerHTML =
     '<div class="nav"><a href="#">← Kalenderen</a></div>' +
     '<article class="luke">' +
-      (l.hearts ? '<div class="sprinkle" aria-hidden="true">' + [1,2,3,4,5].map(k => '<svg class="sh sh' + k + '" viewBox="0 0 24 24"><path d="' + HEART + '"/></svg>').join('') + '</div>' : '') +
+      (l.hearts ? '<div class="sprinkle" aria-hidden="true">' + Array.from({ length: l.hearts === true ? 5 : l.hearts }, (_, k) => k + 1).map(k => '<svg class="sh sh' + k + '" viewBox="0 0 24 24"><path d="' + HEART + '"/></svg>').join('') + '</div>' : '') +
       (l.wide && l.img ? '<figure class="wide">' + photo + cap + '</figure>' : '') +
       '<div class="body">' +
       (l.imgs ? '<div class="corners">' + l.imgs.map(im => '<figure class="note"><img src="' + esc(im.src) + '" alt="' + esc(im.alt || '') + '"></figure>').join('') + '</div>' : '') +
