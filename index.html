@@ -110,6 +110,14 @@ a { color: inherit; }
 .nav a { text-decoration: none; color: var(--ink-soft); padding: 4px 0; }
 .nav a:hover { color: var(--ink); }
 .luke { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 16px; margin-top: 36px; }
+.outro { margin-top: 22px; }
+.coupons { margin-top: 26px; }
+.coupons h3 { font-family: var(--font-display); font-weight: 400; font-size: 1.35rem; margin: 0 0 12px; }
+.coupons ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.coupons a { display: block; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--bg); color: inherit; text-decoration: none; }
+.coupons a:hover { border-color: var(--glow); }
+.coupons .ck { display: block; font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--glow); font-weight: 600; margin-bottom: 4px; }
+.coupons .cm { display: block; font-size: .95rem; line-height: 1.45; }
 .sprinkle { pointer-events: none; }
 .sh { position: absolute; fill: var(--dusk); z-index: 1; }
 .sh1 { width: 30px; top: 26%; right: -13px; transform: rotate(14deg); opacity: .9; }
@@ -555,6 +563,23 @@ const LUKER = [
       "16. desember og kun en uke til jul. Alma, jeg ser så frem til du er ledig fra jobben. Jeg vet du kanskje er sliten i disse dager, men at du likevel kommer hjem med et smil og bruker energi på å være med meg betyr så mye. Det er den beste tiden jeg vet. Ettersom det er lille lørdag, fortjener du en god ryggmassasje. Så se frem til det i kveld ❤️",
       "Jeg elsker deg!"
     ]
+  },
+  {
+    n: 17,
+    title: "To dager igjen",
+    text: [
+      "17. desember! Bare to dager igjen før du får en velfortjent ferie Alma. Det skal være så deilig å kunne nyte de første dagene av ferien med deg. Men jeg vet at de siste dagene ikke blir kule (med tanke på jobb), så jeg ønsker å få opp stemningen litt. Etter et par dager frem og tilbake, har jeg endelig ferdigstilt et lite dikt til deg!",
+      "Ønsker også å minne om de forskjellige kupongene du kan løse inn, dersom du ennå ikke har gjort det!"
+    ],
+    outro: [
+      "Ønsker deg en fin dag på jobb, Alma ❤️",
+      "Jeg er her og venter på deg når du kommer hjem"
+    ],
+    couponsTitle: "Kuponger du kan løse inn",
+    coupons: [
+      { n: 3, label: "Tjenestekupong" },
+      { n: 10, label: "TikTok-kupong" }
+    ]
   }
   /* NY LUKE HER */
 ];
@@ -633,7 +658,7 @@ function showLuke(n) {
       (!l.wide && l.img ? '<figure class="note" style="margin-bottom:10px">' + photo + cap + '</figure>' : '') +
       (single ? giftButton(n, 0, isSeen(n, 0) ? 'Presangen' : 'Trykk her', 'Presangen', '') : '') +
       '<p class="no">Luke ' + n + '</p>' + (l.title ? '<h2>' + esc(l.title) + '</h2>' : '') + '<p class="date">' + n + '. desember ' + YEAR + '</p>' +
-        (l.text || []).map(t => '<p class="t">' + esc(t) + '</p>').join('') + (l.quiz ? '<div class="quiz"></div>' : '') + (l.game ? '<div class="game"></div>' : '') + (l.riddle ? '<div class="game riddle"></div>' : '') + giftRow + '</div>' +
+        (l.text || []).map(t => '<p class="t">' + esc(t) + '</p>').join('') + (l.quiz ? '<div class="quiz"></div>' : '') + (l.game ? '<div class="game"></div>' : '') + (l.riddle ? '<div class="game riddle"></div>' : '') + couponList(l) + giftRow + (l.outro || []).map(t => '<p class="t outro">' + esc(t) + '</p>').join('') + '</div>' +
     '</article>' +
     '<div class="pager"><span>' + (prev ? '<a href="#luke-' + prev + '">← Luke ' + prev + '</a>' : '') + '</span>' +
     '<span>' + (next ? '<a href="#luke-' + next + '">Luke ' + next + ' →</a>' : '') + '</span></div>';
@@ -771,6 +796,14 @@ function renderQuiz(n, el) {
 }
 
 /* Bokstavspill: legg brikkene i riktig rekkefølge */
+function couponList(l) {
+  if (!l.coupons) return '';
+  return '<div class="coupons"><h3>' + esc(l.couponsTitle || 'Kuponger') + '</h3><ul>' + l.coupons.map(c => {
+    const g = (byN.get(c.n).gifts || [])[c.i || 0] || {};
+    return '<li><a href="#luke-' + c.n + '"><span class="ck">' + esc(c.label) + ' · Luke ' + c.n + '</span><span class="cm">' + esc(g.text || '') + '</span></a></li>';
+  }).join('') + '</ul></div>';
+}
+
 function renderRiddle(n, el) {
   const r = byN.get(n).riddle, key = 'riddle-' + n;
   const norm = x => x.toLowerCase().replace(/[^a-zæøåäö]/g, '');
