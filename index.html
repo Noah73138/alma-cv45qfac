@@ -243,6 +243,7 @@ a { color: inherit; }
 .ov-card { max-height: calc(100vh - 40px); overflow-y: auto; background: var(--card); border-radius: 18px; padding: 28px 24px 22px; max-width: 380px; width: 100%; text-align: center; box-shadow: 0 24px 50px -20px rgba(0, 0, 0, .6); }
 .ov-k { margin: 0; font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; color: var(--glow); font-weight: 600; }
 .ov-m { margin: 12px 0 24px; font-family: var(--font-display); font-size: 1.55rem; line-height: 1.3; text-wrap: balance; }
+.ov-m.poem { font-size: 1.15rem; line-height: 1.55; white-space: pre-line; text-wrap: wrap; }
 .ov-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 0 0 18px; }
 .ov-links:empty { display: none; }
 .ov-links a { border: 1.5px solid var(--dusk); color: var(--glow); border-radius: 999px; padding: 8px 18px; font: 600 .9rem var(--font-body); text-decoration: none; }
@@ -571,6 +572,11 @@ const LUKER = [
       "17. desember! Bare to dager igjen før du får en velfortjent ferie Alma. Det skal være så deilig å kunne nyte de første dagene av ferien med deg. Men jeg vet at de siste dagene ikke blir kule (med tanke på jobb), så jeg ønsker å få opp stemningen litt. Etter et par dager frem og tilbake, har jeg endelig ferdigstilt et lite dikt til deg!",
       "Ønsker også å minne om de forskjellige kupongene du kan løse inn, dersom du ennå ikke har gjort det!"
     ],
+    gift: {
+      title: "Et dikt til deg",
+      poem: true,
+      text: "Forestill deg meg,\nsom går gjennom livet uten deg.\n7 av 7 dager trenger jeg deg.\nDu gir festen liv.\nKjærligheten din føles som sommerfugler i magen,\nså mange at jeg nesten ikke får puste.\nJeg tok feil som ikke snakket med deg i fjor.\nNå vet jeg at du alltid var min,\nog likevel overrasker det meg hver gang.\nDu kommer alltid til å være min."
+    },
     outro: [
       "Ønsker deg en fin dag på jobb, Alma ❤️",
       "Jeg er her og venter på deg når du kommer hjem"
@@ -911,7 +917,9 @@ function openGift(n, i) {
   const g = l && l.gifts[i];
   if (!g) return;
   ov.querySelector('.ov-k').textContent = g.title;
-  ov.querySelector('.ov-m').textContent = g.text;
+  const om = ov.querySelector('.ov-m');
+  om.textContent = g.text;
+  om.classList.toggle('poem', !!g.poem);
   const oi = ov.querySelector('.ov-img');
   if (g.img) { oi.src = g.img; oi.alt = g.alt || ''; oi.hidden = false; } else { oi.hidden = true; oi.removeAttribute('src'); }
   ov.querySelector('.ov-links').innerHTML = (g.links || []).map(x => '<a href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer">' + esc(x.label) + '</a>').join('');
