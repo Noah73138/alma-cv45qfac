@@ -136,6 +136,8 @@ a { color: inherit; }
 .sh15 { width: 30px; top: 88%; left: -14px; transform: rotate(-14deg); opacity: .75; }
 .sh16 { width: 22px; top: 4%; right: -10px; transform: rotate(10deg); opacity: .85; }
 .sh17 { width: 24px; top: 28%; left: -11px; transform: rotate(-20deg); opacity: .8; }
+.sh18 { width: 20px; top: 60%; right: -9px; transform: rotate(22deg); opacity: .75; }
+.gapos { align-self: flex-start; font-size: 1.6rem; line-height: 1; color: var(--glow); padding: 0 1px; }
 .sh12 { width: 22px; top: 92%; right: -10px; transform: rotate(14deg); opacity: .8; }
 .luke .body { padding: 24px 20px 28px; }
 .luke .body::after { content: ""; display: block; clear: both; }
@@ -588,6 +590,58 @@ const LUKER = [
       { n: 3, label: "Tjenestekupong" },
       { n: 10, label: "TikTok-kupong" }
     ]
+  },
+  {
+    n: 18,
+    title: "Dagen før ferien",
+    hearts: 18,
+    text: [
+      "Kjære Alma!",
+      "18. desember er her og det er endelig på tide med ferie. Det skal være så godt å ha deg hjemme etter jobb, men inntil den tid, ønsker jeg at du løser litt av hvert! Dagens gåte, fermi og ordspill!"
+    ],
+    riddle: {
+      title: "Dagens gåte",
+      question: "Han har ingen fjær, men han kvitrer likevel. Vi fikk ham opp på feeden i september, og siden har han vært et fast innslag hos oss. Hvem er han?",
+      answers: ["fuglegutten", "fuglegutt", "fugleguttene"],
+      hint: "Han lager lyder på Instagram og TikTok.",
+      win: "Fuglegutten, selvfølgelig ❤️"
+    },
+    quiz: {
+      questions: [
+        {
+          q: "Hvor mange ganger slår hjertet ditt i løpet av ett år? Anslå for et hjerte som slår i hvile.",
+          unit: "slag",
+          answer: 37000000,
+          explain: "Omtrent 70 slag i minuttet × 60 × 24 × 365 ≈ 37 millioner.",
+          comment: "Og hvert eneste ett slår litt ekstra for deg ❤️"
+        },
+        {
+          q: "Hvor mange ganger kan du si «jeg elsker deg» i løpet av ett døgn hvis du sier det en gang hvert femte sekund, uten pause?",
+          unit: "ganger",
+          answer: 17280,
+          explain: "Et døgn har 86 400 sekunder. 86 400 ÷ 5 = 17 280.",
+          comment: "Jeg kunne klart det, men da hadde jeg ikke fått sagt noe annet ❤️"
+        },
+        {
+          q: "Hvor mange år av et samliv på 50 år bruker et par på å sove ved siden av hverandre? Anta åtte timers søvn hver natt.",
+          unit: "år",
+          answer: 17,
+          explain: "Åtte timer er en tredjedel av døgnet. 50 år × 1/3 ≈ 17 år.",
+          comment: "Og jeg gleder meg til hver eneste natt av dem ❤️"
+        }
+      ],
+      tiers: []
+    },
+    game: {
+      title: "Ordspill",
+      intro: "Sett bokstavene sammen til «jeg elsker deg» på fransk.",
+      phrase: "JE T'AIME",
+      win: "Je t'aime, Alma ❤️"
+    },
+    outro: [
+      "Dagen før juleferien skal alltid være full av spill og moro, og jeg ser frem til du kommer hjem så vi kan fortsette med det gode ❤️",
+      "Jeg elsker deg! Og ha en så fin dag ❤️"
+    ]
   }
   /* NY LUKE HER */
 ];
@@ -845,7 +899,7 @@ function renderRiddle(n, el) {
 function renderGame(n, el) {
   const g = byN.get(n).game, key = 'game-' + n;
   const words = g.phrase.toUpperCase().split(' ');
-  const flat = words.join('').split('');
+  const flat = words.join('').replace(/'/g, '').split('');
   const tiles = flat.map((ch, id) => ({ id, ch }));
   let slots = Array(flat.length).fill(-1);
   let solved = false, msg = '', shake = false;
@@ -863,7 +917,8 @@ function renderGame(n, el) {
 
   function draw() {
     let idx = 0;
-    const board = words.map(w => '<div class="gword">' + [...w].map(() => {
+    const board = words.map(w => '<div class="gword">' + [...w].map(ch => {
+      if (ch === "'") return '<span class="gapos" aria-hidden="true">’</span>';
       const i = idx++, tid = slots[i];
       return '<button type="button" class="gslot' + (tid >= 0 ? ' filled' : '') + (solved ? ' ok' : '') + '" data-slot="' + i + '" aria-label="Plass ' + (i + 1) + '">' +
         (tid >= 0 ? '<span class="gtile">' + tiles[tid].ch + '</span>' : '') + '</button>';
